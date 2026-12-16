@@ -14,12 +14,16 @@ import sys
 import time
 from pathlib import Path
 from collections import Counter, OrderedDict, defaultdict
-import config # globals
+import config # globals from config.py
+
+# /--------------------------------------/
 
 def main():
     print_start()
     convert_files()
     print_end()
+
+# /--------------------------------------/
 
 def print_start():
     print('==============================================================')
@@ -55,6 +59,8 @@ def convert_file(file):
     start = time.time()
     generate_code(seen_code, hits_code, seen_audio, hits_audio)
     print_duration(time.time() - start)
+
+# /--------------------------------------/
 
 def print_duration(duration):
     """Print given duration in seconds format."""
@@ -115,6 +121,8 @@ def read_file(file):
 
     print_read_result(seen_code, hits_code, seen_audio, hits_audio)
     return seen_code, hits_code, seen_audio, hits_audio
+
+# /--------------------------------------/
 
 def extract_line(line, pattern, hits, seens, is_cpu_line = True):
     """
@@ -199,6 +207,8 @@ def print_generate_code_header():
     print(f'                 Generating {config.CODE_EXT} at /{config.CODE_DIR}...')
     print('==============================================================\n')
 
+# /--------------------------------------/
+
 def write_bank(bank_id, adresses, seen_code, hits_code):
     """Write Bank_XX/Bank_XX.asm"""
 
@@ -254,6 +264,8 @@ def write_audio(seen_audio, hits_audio):
     file.write_text(content)
     return file
 
+# /--------------------------------------/
+
 def get_instr_comment(instr, hits_addr):
     """Generate a comment for a given instruction, and returns it."""
 
@@ -261,27 +273,40 @@ def get_instr_comment(instr, hits_addr):
     parts = []
 
     # Hardware register name
-    m = re.search(r'\$([0-9A-F]{4})', instr)
-    if m:
-        reg = int(m.group(1), 16)
-        if reg in config.HARDWARE_REGISTERS:
-            parts.append(config.HARDWARE_REGISTERS[reg])
+    register_match = re.search(r'\$([0-9A-F]{4})', instr)
+
+    if register_match:
+
+        register = int(register_match.group(1), 16)
+
+        if register in config.HARDWARE_REGISTERS:
+            parts.append(config.HARDWARE_REGISTERS[register])
 
     # Change 8/16 bits mode
     if mnemonic in ('REP', 'SEP'):
-        m2 = re.search(r'#\$([0-9A-F]{2})', instr)
-        if m2:
-            v = int(m2.group(1), 16)
+
+        status_mask_match = re.search(r'#\$([0-9A-F]{2})', instr)
+
+        if status_mask_match:
+
+            status_mask = int(status_mask_match.group(1), 16)
+
             size = '16' if mnemonic == 'REP' else '8'
-            if v & 0x20: parts.append(f'A={size}b')
-            if v & 0x10: parts.append(f'X/Y={size}b')
+
+            if status_mask & 0x20: parts.append(f'A={size}b')
+            if status_mask & 0x10: parts.append(f'X/Y={size}b')
 
     # Loop tracking
     if config.KEEP_LOOP_TRACK and hits_addr > 1:
+
         parts.append(f'(looped x{hits_addr} in traces)')
 
     comment = ('  ; ' + ', '.join(parts)) if parts else ''
+
     return comment
 
+# /--------------------------------------/
+
+# Run main by default
 if __name__ == '__main__':
     main()
