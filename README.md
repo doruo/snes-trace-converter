@@ -74,6 +74,9 @@ Press play button on the upper left to start trace creation :
 
 ![trace-log-run](./img/trace-log-run.png)
 
+You should play the most possible in the game to get to use the most diverse code it can be found in you game.
+The more you do in the game, the more code you will get.
+
 > [!WARNING]
 > Trace logging can quickly generate VERY large .txt file, a file from a 20min session can take up to ~60 Go !
 > Make sure you got large free space.
