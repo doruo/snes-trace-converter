@@ -25,7 +25,15 @@ No setup nor dependency required !
 
 You only need to get trace logs from your emulator before using it.
 
-You can find how to get traces below, but if you already have one, simply do :
+You can find how to get traces below.
+
+### Windows
+
+```powershell
+.\run.ps1
+```
+
+### Linux
 
 ```bash
 bash run.sh
