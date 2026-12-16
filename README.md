@@ -4,9 +4,9 @@ This tool converts [Mesen](https://github.com/SourMesen/Mesen2) emulator `txt` l
 
 It handles code repetitions and SPC700 audio code.
 
-This was developed using [Mesen](https://github.com/SourMesen/Mesen2), but I don't guarantee if it works for other emulators. Contact me if it does.
+This was developed using [Mesen](https://github.com/SourMesen/Mesen2), but I don't guarantee it will work with other emulators. Contact me if it does !
 
-It should work for any SNES game.
+It should be comptable for any SNES game.
 
 > [!IMPORTANT]
 > **No rom, game assets, nor extracted code in this repository**.
@@ -76,6 +76,18 @@ To update this tool, you just have to do the following :
 cd snes-trace-converter
 git pull
 ```
+
+## IA Transparency
+
+Nothing in this project was written or done by any LLM. Everything here is done with my bare keyboard and mouse.
+
+It is a lightweight project I did for personnal use, without using Git initially. 
+When It came to be working and stable, I started using Git.
+
+BUT, I used IA only for helping me understand some technical problems (regex for example, I'm bad at it), 
+and some specific SNES Assembly in particular, and explain to me some Python very specific concepts. 
+
+Be assured, this project was not vibecoded and will not become one any sooner.
 
 ## More information
 
