@@ -27,7 +27,7 @@ def main():
 
 def print_start():
     print('==============================================================')
-    print(f'            SNES Assembly Log Trace Extractor')
+    print(f'            SNES Assembly Trace Extractor')
     print('==============================================================')
     print(f'\nResults are generated at : {config.CODE_PATH}\n')
 
@@ -132,38 +132,46 @@ def extract_line(line, pattern, hits, seens, is_cpu_line = True):
     """
 
     match = pattern.match(line)
+
     # Pattern found
     if match: 
 
-        # Add addr in collection
-        addr = match.group(1)
-        hits[addr] += 1
+        # Add address in collection
+        address = match.group(1)
+        hits[address] += 1
 
-        # New addr
-        if addr not in seens:
-            # Addr is cpu
+        # New address
+        if address not in seens:
+
+            # Address is cpu
             if is_cpu_line: 
-                seens[addr] = {'instr': match.group(2).strip(), 'P': match.group(6)}
+                seens[address] = {'instr': match.group(2).strip(), 'P': match.group(6)}
                 return True
-            # Addr is audio
+
+            # Address is audio
             else:
-                seens[addr] = match.group(2).strip()
+                seens[address] = match.group(2).strip()
                 return False
+
+# /--------------------------------------/
 
 def print_read_result(seen_code, hits_code, seen_audio, hits_audio):
 
-    total_lines_nb = sum(hits_code.values())
-    unique_lines_nb = len(seen_code)
-    redond_lines_nb = total_lines_nb - unique_lines_nb
-    banks = sorted(set(a[:2] for a in seen_code))
-    sum_hits = sum(hits_audio.values())
-    nb_seens = len(seen_audio)
+    total_lines_nb =    sum(hits_code.values())
+    unique_lines_nb =   len(seen_code)
+    redond_lines_nb =   total_lines_nb - unique_lines_nb
+
+    banks =             sorted(set(a[:2] for a in seen_code))
+    sum_hits =          sum(hits_audio.values())
+    nb_seens =          len(seen_audio)
 
     print(f'')
     print(f'{config.CURRENT_TRACE_NAME} loaded :')
     print(f'    {config.CPU}    : {total_lines_nb} lines -> {unique_lines_nb} uniques ({redond_lines_nb} double code deleted)')
     print(f'    {config.AUDIO_CPU}    : {sum_hits} lines -> {nb_seens} uniques')
     print(f'    Detected Banks  : {banks}')
+
+# /--------------------------------------/
 
 def update_trace_dir(file_name):
     """Create a folder for specified file name, and update current trace name value."""
@@ -191,13 +199,16 @@ def generate_code(seen_code, hits_code, seen_audio, hits_audio):
     print_generate_code_header()
     by_bank = defaultdict(list)
 
-    for addr in seen_code:
-        by_bank[addr[:2]].append(addr)
+    # Append bank adresses
+    for address in seen_code:
+        by_bank[address[:2]].append(address)
 
+    # Write in code file
     for bank, addrs in sorted(by_bank.items()):
         file = write_bank(bank, addrs, seen_code, hits_code)
         print(f'    - {file.relative_to(config.REPO_ROOT)}  ({len(addrs)} instructions)')
 
+    # Write in audio file
     if seen_audio:
         file = write_audio(seen_audio, hits_audio)
         print(f'    - {file.relative_to(config.REPO_ROOT)}  ({len(seen_audio)} instructions)')
@@ -212,10 +223,10 @@ def print_generate_code_header():
 def write_bank(bank_id, adresses, seen_code, hits_code):
     """Write Bank_XX/Bank_XX.asm"""
 
-    bank_name = f'Bank_{bank_id}'
-    dir_path = config.CODE_PATH / bank_name
+    bank_name =     f'Bank_{bank_id}'
+    dir_path =      config.CODE_PATH / bank_name
     dir_path.mkdir(parents=True, exist_ok=True)
-    file = dir_path / f'{bank_name}.{config.CODE_EXT}'
+    file =          dir_path / f'{bank_name}.{config.CODE_EXT}'
 
     content = [
         f'; {config.CURRENT_TRACE_NAME}',
@@ -226,6 +237,7 @@ def write_bank(bank_id, adresses, seen_code, hits_code):
 
     prev = None
     for addr in adresses:
+
         addr_int = int(addr, 16)
         d = seen_code[addr]
 
@@ -247,7 +259,7 @@ def write_audio(seen_audio, hits_audio):
     directory.mkdir(exist_ok=True)
 
     file_name = f'{config.AUDIO_CPU}.asm'
-    file = directory / file_name
+    file =      directory / file_name
 
     content = [
         f'; {config.AUDIO_CPU} (Audio CPU)',
@@ -256,12 +268,15 @@ def write_audio(seen_audio, hits_audio):
     ]
     
     for addr, instr in seen_audio.items():
-        c = hits_audio[addr]
-        com = f'  ; (looped x{c} in traces)' if c > 1 else ''
+
+        c =     hits_audio[addr]
+        com =   f'  ; (looped x{c} in traces)' if c > 1 else ''
+
         content.append(f'SPC_{addr}:  {instr:<30}{com}')
 
     content = '\n'.join(content) + '\n'
     file.write_text(content)
+    
     return file
 
 # /--------------------------------------/
