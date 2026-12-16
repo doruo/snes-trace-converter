@@ -1,4 +1,4 @@
-# SNES Assembly Extractor 
+# SNES Assembly Trace Converter 
 
 This tool converts [Mesen](https://github.com/SourMesen/Mesen2) emulator `txt` log traces, into structured `asm` files.
 
