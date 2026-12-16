@@ -94,12 +94,13 @@ def read_file(file):
     
     update_trace_dir(file.name)
 
-    seen_code   = OrderedDict()
-    hits_code   = Counter()
+    seen_code  = OrderedDict()
+    hits_code  = Counter()
     seen_audio = OrderedDict()
     hits_audio = Counter()
 
     file_size = file.stat().st_size // 1024
+
     print(f"  - Process reading {file.name}... ({file_size} Ko)\n")
     print(f"(Can be very long depending on file size, please be patient)")
 
@@ -143,7 +144,7 @@ def extract_line(line, pattern, hits, seens, is_cpu_line = True):
         # New address
         if address not in seens:
 
-            # Address is cpu
+            # Address is CPU bank code
             if is_cpu_line: 
                 seens[address] = {'instr': match.group(2).strip(), 'P': match.group(6)}
                 return True
@@ -157,13 +158,13 @@ def extract_line(line, pattern, hits, seens, is_cpu_line = True):
 
 def print_read_result(seen_code, hits_code, seen_audio, hits_audio):
 
-    total_lines_nb =    sum(hits_code.values())
-    unique_lines_nb =   len(seen_code)
-    redond_lines_nb =   total_lines_nb - unique_lines_nb
+    total_lines_nb  = sum(hits_code.values())
+    unique_lines_nb = len(seen_code)
+    redond_lines_nb = total_lines_nb - unique_lines_nb
 
-    banks =             sorted(set(a[:2] for a in seen_code))
-    sum_hits =          sum(hits_audio.values())
-    nb_seens =          len(seen_audio)
+    banks           = sorted(set(a[:2] for a in seen_code))
+    sum_hits        = sum(hits_audio.values())
+    nb_seens        = len(seen_audio)
 
     print(f'')
     print(f'{config.CURRENT_TRACE_NAME} loaded :')
@@ -223,10 +224,13 @@ def print_generate_code_header():
 def write_bank(bank_id, adresses, seen_code, hits_code):
     """Write Bank_XX/Bank_XX.asm"""
 
-    bank_name =     f'Bank_{bank_id}'
-    dir_path =      config.CODE_PATH / bank_name
+    dir_name = f'Bank_{bank_id}'
+
+    dir_path  = config.CODE_PATH / dir_name
     dir_path.mkdir(parents=True, exist_ok=True)
-    file =          dir_path / f'{bank_name}.{config.CODE_EXT}'
+
+    file_name = f'{dir_name}.{config.CODE_EXT}'
+    file      = dir_path / file_name
 
     content = [
         f'; {config.CURRENT_TRACE_NAME}',
@@ -252,44 +256,17 @@ def write_bank(bank_id, adresses, seen_code, hits_code):
     file.write_text(content)
     return file
  
-def write_audio(seen_audio, hits_audio):
-    """Write SPC700/SPC700.asm (Audio CPU)"""
-
-    directory = config.CODE_PATH / config.AUDIO_CPU
-    directory.mkdir(exist_ok=True)
-
-    file_name = f'{config.AUDIO_CPU}.asm'
-    file =      directory / file_name
-
-    content = [
-        f'; {config.AUDIO_CPU} (Audio CPU)',
-        '; Boot ROM standard, do not modify',
-        '',
-    ]
-    
-    for addr, instr in seen_audio.items():
-
-        c =     hits_audio[addr]
-        com =   f'  ; (looped x{c} in traces)' if c > 1 else ''
-
-        content.append(f'SPC_{addr}:  {instr:<30}{com}')
-
-    content = '\n'.join(content) + '\n'
-    file.write_text(content)
-    
-    return file
-
-# /--------------------------------------/
 
 def get_instr_comment(instr, hits_addr):
     """Generate a comment for a given instruction, and returns it."""
 
     mnemonic = instr.split()[0]
-    parts = []
+    parts    = []
 
     # Hardware register name
     register_match = re.search(r'\$([0-9A-F]{4})', instr)
 
+    # Append register if match found
     if register_match:
 
         register = int(register_match.group(1), 16)
@@ -311,7 +288,7 @@ def get_instr_comment(instr, hits_addr):
             if status_mask & 0x20: parts.append(f'A={size}b')
             if status_mask & 0x10: parts.append(f'X/Y={size}b')
 
-    # Loop tracking
+    # Detects loop in traces
     if config.KEEP_LOOP_TRACK and hits_addr > 1:
 
         parts.append(f'(looped x{hits_addr} in traces)')
@@ -319,6 +296,37 @@ def get_instr_comment(instr, hits_addr):
     comment = ('  ; ' + ', '.join(parts)) if parts else ''
 
     return comment
+
+# /--------------------------------------/
+
+def write_audio(seen_audio, hits_audio):
+    """Write SPC700/SPC700.asm (Audio CPU)"""
+
+    dir_name  = config.AUDIO_CPU
+
+    dir_path = config.CODE_PATH / dir_name
+    dir_path.mkdir(exist_ok=True)
+
+    file_name = f'{config.AUDIO_CPU}.{config.AUDIO_EXT}'
+    file      = dir_path / file_name
+
+    content = [
+        f'; {config.AUDIO_CPU} (Audio CPU)',
+        '; Boot ROM standard, do not modify',
+        '',
+    ]
+    
+    for addr, instr in seen_audio.items():
+
+        count   = hits_audio[addr]
+        com = f'  ; (looped x{count} in traces)' if count > 1 else ''
+
+        content.append(f'SPC_{addr}:  {instr:<30}{com}')
+
+    content = '\n'.join(content) + '\n'
+    file.write_text(content)
+    
+    return file
 
 # /--------------------------------------/
 
