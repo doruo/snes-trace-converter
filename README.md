@@ -4,6 +4,8 @@ This tool converts [Mesen](https://github.com/SourMesen/Mesen2) emulator `txt` l
 
 It handles code repetitions and SPC700 audio code.
 
+No setup, no dependency needed.
+
 This was developed using [Mesen](https://github.com/SourMesen/Mesen2), but I don't guarantee it will work with other emulators. Contact me if it does !
 
 It should be comptable for any SNES game.
