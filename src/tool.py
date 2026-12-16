@@ -9,12 +9,12 @@ Generate asm files in result/
 =====================================
 """
 
-import re
+import re # Regular expressions
 import sys
 import time
 from pathlib import Path
 from collections import Counter, OrderedDict, defaultdict
-import config # globals from config.py
+import config # Globals from config.py
 
 # /--------------------------------------/
 
