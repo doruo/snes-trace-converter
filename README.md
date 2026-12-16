@@ -21,16 +21,20 @@ Overview | Bank_00.asm
 
 ## How to use it ?
 
-Before using it, you will need to get trace logs.
+No setup nor dependency required ! 
+
+You only need to get trace logs from your emulator before using it.
+
+You can find how to get traces below, but if you already have one, simply do :
 
 ```bash
 bash run.sh
 ```
 
-This will reads **all** `.txt` from `traces/`, delete double code, and generate `.asm` files in `result/{FILE_NAME}`.
+This will reads **all** `.txt` from `traces/`, delete double code found, and generate `.asm` files in `result/{TRACE_FILE_NAME}`.
 
 > [!NOTE]
-> This process can be long depending on the trace files size.
+> This process can be very long depending on the trace files size, do not worry.
 
 ## How to get game code trace ?
 
@@ -63,3 +67,16 @@ Press play button on the upper left to start trace creation :
 > [!WARNING]
 > Trace logging can quickly generate VERY large .txt file, a file from a 20min session can take up to ~60 Go !
 > Make sure you got large free space.
+
+## Updating
+
+To update this tool, you just have to do the following :
+
+```bash
+cd snes-trace-converter
+git pull
+```
+
+## More information
+
+You can still take a look at Mesen repository if you need any more info. You can also contact me at doruo@proton.me :)
