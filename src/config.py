@@ -19,6 +19,7 @@ CODE_EXT = "asm"
 # CPUs
 CPU = "65C816"
 AUDIO_CPU = "SPC700"
+AUDIO_EXT = "asm"
 
 # Misc
 KEEP_LOOP_TRACK = False
